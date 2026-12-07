@@ -804,17 +804,17 @@ const calcOrderPickupAndProfit = (order) => {
 
 // Fallback image assets matching product keywords
 const PRODUCT_IMAGE_FALLBACKS = {
-    'airpods pro': 'assets/airpods_pro_1777767746082.png',
-    'pro 2': 'assets/airpods_pro_1777767746082.png',
-    'airpods 3': 'assets/airpods_3_1777767759427.png',
-    'airpods (3ª geração)': 'assets/airpods_3_1777767759427.png',
-    'fita led': 'assets/led_lights_1777769768426.png',
-    'coluna bluetooth': 'assets/bluetooth_speaker_1777774326728.png',
-    'bluetooth speaker': 'assets/bluetooth_speaker_1777774326728.png',
-    'smartwatch': 'assets/smartwatch_1777774341144.png',
-    'capas de silicone': 'assets/iphone_silicone_case.png',
-    'power bank': 'assets/power_bank_1777774355353.png',
-    'celular android': 'assets/android_phone_1777769782866.png'
+    'airpods pro': 'assets/products/prod_5.jpg',
+    'pro 2': 'assets/products/prod_51.png',
+    'airpods 3': 'assets/products/prod_5.jpg',
+    'airpods (3ª geração)': 'assets/products/prod_5.jpg',
+    'fita led': 'assets/products/prod_20.webp',
+    'coluna bluetooth': 'assets/products/prod_45.jpg',
+    'bluetooth speaker': 'assets/products/prod_45.jpg',
+    'smartwatch': 'assets/default_product.png',
+    'capas de silicone': 'assets/products/prod_12.jpg',
+    'power bank': 'assets/default_product.png',
+    'celular android': 'assets/products/prod_38.jpg'
 };
 
 const getProductFallbackImage = (productName) => {

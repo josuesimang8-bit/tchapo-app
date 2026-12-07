@@ -406,203 +406,10 @@ function toggleQoCustomDeviceInput(val, devSelType) {
 }
 
 // ─── PRODUCTS DATA ──────────────────────────────────────────────────
-let products = [
-    // 📱 Smartphones
-    {
-        id: 1, category: 'Smartphones',
-        name: 'iPhone 15 Pro',
-        price: 85000,
-        image: 'assets/iphone_15_pro_1777767716606.png',
-        desc: 'Design em titânio aeroespacial com o poderoso chip A17 Pro. A câmera mais avançada da Apple.',
-        features: ['🔋 Bateria dura o dia inteiro', '📸 Câmera de 48 MP', '⚡ USB-C (Carregamento Rápido)', '🛡️ Titânio Aeroespacial']
-    },
-    {
-        id: 2, category: 'Smartphones',
-        name: 'iPhone 14',
-        price: 58000,
-        image: 'assets/iphone_14_1777767731416.png',
-        desc: 'Câmeras incríveis para fotos à luz do dia ou no escuro. Bateria para o dia todo.',
-        features: ['🔋 Até 20h de reprodução de vídeo', '📸 Sistema câmera dupla 12MP', '🛡️ Ceramic Shield', '💧 Resistente à água']
-    },
-    {
-        id: 6, category: 'Smartphones',
-        name: 'Celular Android',
-        price: 7500,
-        image: 'assets/products/prod_38.jpg',
-        desc: 'O smartphone perfeito e acessível para o dia-a-dia, WhatsApp e redes sociais.',
-        features: ['🔋 Bateria de Longa Duração', '📱 Ecrã HD+ Grande', '📸 Câmera Traseira e Frontal', '💾 2 Cartões SIM']
-    },
+let products = [];
+let productsLoadError = false;
 
-    // 🎧 Áudio
-    {
-        id: 3, category: 'Áudio',
-        name: 'AirPods Pro (2ª Geração)',
-        price: 18500,
-        image: 'assets/airpods_pro_1777767746082.png',
-        desc: 'Cancelamento Activo de Ruído até 2x mais eficiente e modo Ambiente Adaptável.',
-        features: ['🎧 Áudio Espacial Personalizado', '🔋 Até 6h com uma carga', '🔇 Cancelamento de Ruído', '📱 Controle por Toque']
-    },
-    {
-        id: 4, category: 'Áudio',
-        name: 'AirPods (3ª Geração)',
-        price: 13500,
-        image: 'assets/airpods_3_1777767759427.png',
-        desc: 'Áudio Espacial com rastreamento dinâmico de cabeça para um som imersivo.',
-        features: ['🎧 Equalização Adaptativa', '🔋 Até 6h de áudio', '💧 Resistente a suor e água', '⚡ Estojo de recarga']
-    },
-    {
-        id: 8, category: 'Áudio',
-        name: 'Coluna Bluetooth',
-        price: 4500,
-        image: 'assets/bluetooth_speaker_1777774326728.png',
-        desc: 'Som 360° potente e bass profundo. À prova de água com autonomia de 12 horas.',
-        features: ['🔊 Som 360° Envolvente', '💧 Resistente à Água IPX5', '🔋 12h de Autonomia', '📶 Bluetooth 5.0']
-    },
-
-    // ⌚ Wearables
-    {
-        id: 9, category: 'Wearables',
-        name: 'Smartwatch Fitness',
-        price: 6500,
-        image: 'assets/smartwatch_1777774341144.png',
-        desc: 'Monitor de saúde completo: frequência cardíaca, sono, SpO2 e GPS integrado.',
-        features: ['❤️ Monitor Cardíaco 24/7', '😴 Análise do Sono', '🩸 Oximetria (SpO2)', '📍 GPS Integrado']
-    },
-
-    // 💡 Acessórios
-    {
-        id: 5, category: 'Acessórios',
-        name: 'Fita LED RGB 5M',
-        price: 1500,
-        image: 'assets/products/prod_20.webp',
-        desc: 'Transforma o teu quarto com iluminação vibrante e controlável por comando remoto.',
-        features: ['💡 Milhões de Cores RGB', '📏 5 Metros', '🎮 Comando Remoto', '⚡ Fácil Instalação']
-    },
-    {
-        id: 7, category: 'Acessórios',
-        name: 'Rato Gaming RGB',
-        price: 3200,
-        image: 'assets/gaming_mouse_1777774311690.png',
-        desc: 'Rato gaming sem fio com iluminação RGB, 7 botões programáveis e sensor de alta precisão.',
-        features: ['🎮 7 Botões Programáveis', '💡 RGB Personalizável', '📶 Sem Fio 2.4GHz', '🔋 Bateria 50h']
-    },
-    {
-        id: 10, category: 'Acessórios',
-        name: 'Powerbank 20000mAh',
-        price: 2800,
-        image: 'assets/power_bank_1777774355353.png',
-        desc: 'Carrega o teu telemóvel até 5 vezes. Entrada USB-C e saída dupla USB.',
-        features: ['⚡ 20000mAh de Capacidade', '🔌 Carregamento Rápido 22.5W', '📱 Carrega 5x o telemóvel', '🔋 Dupla Saída USB']
-    },
-    {
-        id: 13, category: 'Acessórios',
-        name: 'Capas de Silicone iPhone',
-        price: 800,
-        image: 'assets/iphone_silicone_case.png',
-        desc: 'Proteção premium em silicone para o teu iPhone. Interior em microfibra macia e exterior suave ao toque.',
-        features: ['🛡️ Proteção Contra Quedas', '🎨 Toque Suave de Silicone', '📱 Encaixe Perfeito', '🧼 Fácil de Limpar']
-    },
-    // 🎮 Jogos
-    {
-        id: 14, category: 'Jogos',
-        name: 'Joystick de PS4 (Comando Sem Fios)',
-        price: 2500,
-        image: 'assets/products/prod_56.webp',
-        desc: 'Joystick de PS4 (Comando Sem Fios) de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 15, category: 'Jogos',
-        name: 'Joystick de PS5 (Comando DualSense)',
-        price: 4500,
-        image: 'assets/products/prod_57.jpg',
-        desc: 'Joystick de PS5 (Comando DualSense) de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    // ⌚ Wearables & Eletrodomésticos
-    {
-        id: 16, category: 'Wearables',
-        name: 'Smartwatch HD Inteligente',
-        price: 3200,
-        image: 'assets/smartwatch_1777774341144.png',
-        desc: 'Smartwatch HD Inteligente de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 17, category: 'Eletrodomésticos',
-        name: 'Liquidificador Multifunções',
-        price: 2800,
-        image: 'assets/products/prod_59.webp',
-        desc: 'Liquidificador Multifunções de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 20, category: 'Acessórios',
-        name: 'Pau de Selfie Bluetooth com Tripé',
-        price: 850,
-        image: 'assets/products/prod_62.jpg',
-        desc: 'Pau de Selfie Bluetooth com Tripé de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 21, category: 'Acessórios',
-        name: 'Baterias para Android',
-        price: 1200,
-        image: 'assets/products/prod_63.webp',
-        desc: 'Baterias para Android de alta qualidade',
-        features: ['_device_selection:outro', '_color_selection:none', '✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 22, category: 'Acessórios',
-        name: 'Tampas e Capas para iPhone',
-        price: 450,
-        image: 'assets/products/prod_12.jpg',
-        desc: 'Tampas e Capas para iPhone de alta qualidade',
-        features: ['_device_selection:iphone_outro', '_color_selection:show', '✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 23, category: 'Acessórios',
-        name: 'Ring Light 10" com Tripé',
-        price: 1850,
-        image: 'assets/products/prod_65.jpg',
-        desc: 'Ring Light 10" com Tripé de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 24, category: 'Acessórios',
-        name: 'Cabo USB para Type-C',
-        price: 350,
-        image: 'assets/products/prod_66.webp',
-        desc: 'Cabo USB para Type-C de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 25, category: 'Acessórios',
-        name: 'Cabo Micro-USB Standard',
-        price: 250,
-        image: 'assets/products/prod_67.webp',
-        desc: 'Cabo Micro-USB Standard de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 26, category: 'Acessórios',
-        name: 'Cabo Type-C para Type-C (iPhone / Android)',
-        price: 550,
-        image: 'assets/products/prod_68.webp',
-        desc: 'Cabo Type-C para Type-C (iPhone / Android) de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    },
-    {
-        id: 27, category: 'Acessórios',
-        name: 'Carregador Completo (Adaptador + Cabo)',
-        price: 850,
-        image: 'assets/products/prod_69.jpg',
-        desc: 'Carregador Completo (Adaptador + Cabo) de alta qualidade',
-        features: ['✨ Alta Qualidade Garantida']
-    }
-];
-
-let CATEGORIES = ['Todos', ...new Set(products.map(p => p.category))];
+let CATEGORIES = ['Todos'];
 
 let cart = [];
 let activeCategory = 'Todos';
@@ -696,18 +503,36 @@ async function init() {
 }
 
 async function fetchActiveProducts() {
-    try {
-        const res = await fetch('/api/products');
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.length > 0) {
-                products = data;
-            }
-        }
-    } catch (err) {
-        console.warn('Erro ao carregar produtos da API, usando fallback estático:', err);
+    productsLoadError = false;
+    if (productsGrid && products.length === 0) {
+        productsGrid.innerHTML = `<div class="search-no-results"><p>Carregando produtos...</p></div>`;
     }
-    
+
+    const retryDelays = [1500, 3000];
+    let loaded = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+            const res = await fetch('/api/products', { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    products = data;
+                    loaded = true;
+                    break;
+                }
+            }
+        } catch (err) {
+            console.warn('Erro ao carregar produtos da API (tentativa ' + (attempt + 1) + '):', err);
+        }
+        if (attempt < retryDelays.length) {
+            await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+        }
+    }
+
+    if (!loaded && products.length === 0) {
+        productsLoadError = true;
+    }
+
     // Atualizar categorias e renderizar as tabs e produtos
     CATEGORIES = ['Todos', ...new Set(products.map(p => p.category))];
     renderCategoryTabs();
@@ -1042,6 +867,16 @@ function renderProducts() {
     }
 
     if (filtered.length === 0) {
+        if (productsLoadError && products.length === 0) {
+            productsGrid.innerHTML = `
+                <div class="search-no-results">
+                    <span style="font-size: 2.5rem;">⚠️</span>
+                    <p>Não foi possível carregar os produtos neste momento.</p>
+                    <button class="btn-primary" style="margin-top: 0.75rem; padding: 0.5rem 1.5rem; font-size: 0.9rem;" onclick="fetchActiveProducts()">🔄 Tentar Novamente</button>
+                </div>
+            `;
+            return;
+        }
         productsGrid.innerHTML = `
             <div class="search-no-results">
                 <span style="font-size: 2.5rem;">🔍</span>

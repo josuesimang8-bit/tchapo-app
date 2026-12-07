@@ -3530,7 +3530,9 @@ function resolveSingleImg(img, baseUrl, PLACEHOLDER) {
             'www.tchapotchapo.store',
             'tchapotchapo.com',
             'www.tchapotchapo.com',
-            'tchapo-backend.onrender.com'
+            'tchapo-backend.onrender.com',
+            'tchapo-backend-ywdr.onrender.com',
+            'tchapo-backend-hszc.onrender.com'
         ];
         const isLocalHost = LOCAL_HOSTS.some(h => parsed.hostname === h || parsed.hostname.endsWith('.' + h));
         const isLocalPath = parsed.pathname.startsWith('/assets/') || parsed.pathname.startsWith('/uploads/');
@@ -4626,7 +4628,7 @@ app.listen(PORT, () => {
         'https://tchapotchapo.com/api/ping',
         'https://www.tchapotchapo.com/api/ping',
         'https://tchapotchapo.store/api/ping',
-        'https://tchapo-backend-hszc.onrender.com/api/ping'
+        'https://tchapo-backend-ywdr.onrender.com/api/ping'
     ];
     const runKeepAlivePing = async () => {
         for (const url of KEEP_ALIVE_URLS) {

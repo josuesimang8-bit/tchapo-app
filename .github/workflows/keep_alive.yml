@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Ping All Tchapo Endpoints
         run: |
-          for URL in "https://tchapotchapo.com/api/ping" "https://tchapotchapo.store/api/ping" "https://tchapo-backend-hszc.onrender.com/api/ping"; do
+          for URL in "https://tchapotchapo.com/api/ping" "https://tchapotchapo.store/api/ping" "https://tchapo-backend-ywdr.onrender.com/api/ping"; do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo "failed")
             echo "$URL -> Status: $STATUS"
           done

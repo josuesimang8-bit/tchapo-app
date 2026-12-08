@@ -988,6 +988,24 @@ const STORE_PICKUP_PRICES = [
     { name: "Creme Corporal de Emagrecimento (Red)", price: 180 },
     { name: "Protetor Solar", price: 130 },
     { name: "Joystick de PS4", price: 900 },
+    { name: "Adesivo de Espinha", price: 100 },
+    { name: "Baterias para Android", price: 500 },
+    { name: "Cabo Micro USB", price: 100 },
+    { name: "Cabo Type-C para Type-C", price: 100 },
+    { name: "Cabo USB para Type-C", price: 100 },
+    { name: "Carregador Completo iPhone", price: 200 },
+    { name: "Dispensador de Água Automático", price: 100 },
+    { name: "Pau de Selfie", price: 150 },
+    { name: "Ring Light 10\" com Tripé", price: 800 },
+    { name: "Creme para Corrimento", price: 150 },
+    { name: "Creme para Partes íntimas", price: 140 },
+    { name: "Gel de Branqueamento de Pele", price: 200 },
+    { name: "Suporte para Carro", price: 180 },
+    { name: "Liquidificador Multifunções", price: 1100 },
+    { name: "Joystick de PS5", price: 4000 },
+    { name: "Protetor de Camera", price: 200 },
+    { name: "Tampas para iPhone", price: 800 },
+    { name: "Smartwatch T900 Ultra", price: 900 },
 
     // === Suplementos & Artigos Kratos Empire (Site Oficial kratosempire.co.mz) ===
     { name: "Animal Creatine Monohydrate", price: 2800 },
@@ -996,7 +1014,7 @@ const STORE_PICKUP_PRICES = [
     { name: "Animal Pak", price: 5300 },
     { name: "Animal Stak", price: 6800 },
     { name: "Barebells Protein Bar", price: 250 },
-    { name: "Biogen 100% Iso Whey Premium", price: 5400 },
+    { name: "Biogen 100% Iso Whey Premium", price: 3100 },
     { name: "Biogen Ashwagandha Root", price: 900 },
     { name: "Biogen Bulk 45/150 Mass Gainer", price: 1100 },
     { name: "Biogen Collagen 60+30 cápsulas", price: 1100 },
@@ -1004,14 +1022,14 @@ const STORE_PICKUP_PRICES = [
     { name: "Biogen Complete Amino", price: 1500 },
     { name: "Biogen Complete Whey", price: 2200 },
     { name: "Biogen Creatine All-In-1", price: 1200 },
-    { name: "Biogen Creatine Monohydrate", price: 1000 },
+    { name: "Biogen Creatine Monohydrate", price: 2100 },
     { name: "Biogen Creatine Ultra HCL", price: 1400 },
     { name: "Biogen Creatine Ultra Load", price: 1200 },
     { name: "Biogen Diet Protein", price: 1900 },
     { name: "Biogen Digestive Enzymes", price: 800 },
     { name: "Biogen Energy Drink G-Force", price: 70 },
     { name: "Biogen Energy Oats Bar", price: 70 },
-    { name: "Biogen Gloves", price: 1900 },
+    { name: "Biogen Gloves", price: 1600 },
     { name: "Biogen Glucosamine Chondroitin", price: 900 },
     { name: "Biogen L-Arginine", price: 1100 },
     { name: "Biogen L-Glutamine Powder", price: 600 },
@@ -1024,7 +1042,7 @@ const STORE_PICKUP_PRICES = [
     { name: "Biogen Peptan Collagen", price: 1900 },
     { name: "Biogen Plant Protein", price: 1900 },
     { name: "Biogen Pre-Blast Pre-Workout", price: 800 },
-    { name: "Biogen Premium Pre-Workout", price: 2000 },
+    { name: "Biogen Premium Pre-Workout", price: 130 },
     { name: "Biogen Probiotic Supreme", price: 1200 },
     { name: "Biogen Pure Beta Alanine", price: 700 },
     { name: "Biogen Pure Caffeine Plus", price: 700 },
@@ -1033,12 +1051,21 @@ const STORE_PICKUP_PRICES = [
     { name: "Biogen Rage Thermo", price: 1650 },
     { name: "Biogen Rage Ultra Mass", price: 1200 },
     { name: "Biogen Vitamin K2", price: 1000 },
+    { name: "Biogen Whey Isolate", price: 3950 },
     { name: "Biogen ZMA", price: 800 },
+    { name: "BioTechUSA 100% L-Glutamina", price: 950 },
+    { name: "BioTechUSA Beta Alanina", price: 700 },
+    { name: "BioTechUSA H20 Q10", price: 1300 },
+    { name: "BioTechUSA L-Arginina", price: 1100 },
     { name: "BioTechUSA Mega Amino", price: 1000 },
+    { name: "BIOTECHUSA MSM Condroitina Glucosamina", price: 900 },
+    { name: "BIOTECHUSA Multimineral", price: 1150 },
+    { name: "BioTechUSA Multivitamin For Women", price: 1300 },
     { name: "Cellucor C4 Original Pre-Workout Powder", price: 3400 },
     { name: "Cellucor C4 Ripped Pre-Workout Powder", price: 3600 },
     { name: "Cellucor Creatine Micronized Cor-Performance", price: 3000 },
     { name: "Cellucor Creatine Monohydrate Cor-Performance", price: 3200 },
+    { name: "Colágeno BioTechUSA", price: 1900 },
     { name: "EVOX Shaker", price: 500 },
     { name: "Fitas Elásticas De Resistência KE 51", price: 1000 },
     { name: "Insane Labz Psychotic", price: 3500 },
@@ -1073,7 +1100,7 @@ const STORE_PICKUP_PRICES = [
     { name: "Muscletech Iso Whey", price: 5500 },
     { name: "Muscletech Nitro-Tech Ripped", price: 4950 },
     { name: "Muscletech Nitro-Tech Whey Gold", price: 4950 },
-    { name: "Muscletech Nitro-Tech Whey Protein", price: 4950 },
+    { name: "Muscletech Nitro-Tech Whey Protein", price: 8900 },
     { name: "Muscletech Platinum Creatine Monohydrate", price: 3600 },
     { name: "Muscletech Platinum Glutamine", price: 2400 },
     { name: "MuscleTech Platinum Multi Vitamin", price: 2300 },
@@ -1109,7 +1136,7 @@ const STORE_PICKUP_PRICES = [
     { name: "NOW Foods Omega 3-6-9 1000mg", price: 2100 },
     { name: "NOW Foods Panax Ginseng Extract", price: 2250 },
     { name: "NOW Foods Potassium Citrate", price: 1500 },
-    { name: "NOW Foods Probiotic-10 25 Billion", price: 2950 },
+    { name: "NOW Foods Probiotic-10 25 Billion", price: 1950 },
     { name: "NOW Foods Psyllium Husk 500mg", price: 1850 },
     { name: "NOW Foods Raw Maca 750mg", price: 2750 },
     { name: "NOW Foods Sleep", price: 2700 },
@@ -1130,7 +1157,7 @@ const STORE_PICKUP_PRICES = [
     { name: "NOW Foods Zinc Picolinate 50 mg", price: 1100 },
     { name: "NOW Foods ZMA 800MG", price: 2800 },
     { name: "NPL #21 Protein Bar", price: 200 },
-    { name: "NPL 100% Whey Isolate", price: 7400 },
+    { name: "NPL 100% Whey Isolate", price: 3900 },
     { name: "NPL Amino Burn", price: 1600 },
     { name: "NPL Anabolic Creatine", price: 900 },
     { name: "NPL Anabolic Whey", price: 2100 },
@@ -1159,7 +1186,6 @@ const STORE_PICKUP_PRICES = [
     { name: "NPL Night Time Burn", price: 1500 },
     { name: "NPL Organ Support", price: 1500 },
     { name: "NPL Plant Protein", price: 1950 },
-    { name: "NPL Platinum Whey", price: 2950 },
     { name: "NPL Platinum Whey +", price: 2100 },
     { name: "NPL Pre-XTRM", price: 850 },
     { name: "NPL Pro Gains", price: 3250 },
@@ -1177,7 +1203,7 @@ const STORE_PICKUP_PRICES = [
     { name: "Optimum Nutrition Amino Energy", price: 3100 },
     { name: "Optimum Nutrition Creatine Micronised Powder", price: 3200 },
     { name: "Optimum Nutrition Gold Standard 100% Isolate", price: 6400 },
-    { name: "Optimum Nutrition Gold Standard 100% Whey", price: 5100 },
+    { name: "Optimum Nutrition Gold Standard 100% Whey", price: 9500 },
     { name: "Optimum Nutrition Gold Standard 100% Whey 2,27KG", price: 9500 },
     { name: "Optimum Nutrition Gold Standard BCAA Train + Sustain", price: 3600 },
     { name: "Optimum Nutrition Gold Standard Pre-Workout", price: 3900 },
@@ -1188,11 +1214,11 @@ const STORE_PICKUP_PRICES = [
     { name: "Peak Creatine Salts - Monohydrate", price: 1500 },
     { name: "Peak Hydrate Electrolytes", price: 1500 },
     { name: "Peak Protein - Plant Based", price: 2500 },
-    { name: "Pharmafreak Ripped Freak", price: 2100 },
+    { name: "Pharmafreak Ripped Freak", price: 3000 },
     { name: "Pharmafreak Ripped Freak 2.0", price: 3000 },
     { name: "SSA 100% Pure Glutamine", price: 1300 },
     { name: "SSA Amino X9", price: 1200 },
-    { name: "SSA Anabolic Muscle", price: 800 },
+    { name: "SSA Anabolic Muscle", price: 2400 },
     { name: "SSA Clear Whey Isolate", price: 3700 },
     { name: "SSA Creatine Supreme", price: 1000 },
     { name: "SSA Creatine Transport", price: 1050 },
@@ -1208,6 +1234,7 @@ const STORE_PICKUP_PRICES = [
     { name: "SSA Superior Collagen", price: 2300 },
     { name: "SSA Testoblast", price: 850 },
     { name: "SSA Vegan Protein", price: 2400 },
+    { name: "SSA Water Jugs", price: 900 },
     { name: "SSA Whey Extreme", price: 1900 },
     { name: "Universal Shaker", price: 750 },
     { name: "USN 100% Pure Collagen", price: 1500 },
@@ -1222,15 +1249,16 @@ const STORE_PICKUP_PRICES = [
     { name: "USN Beast Testo", price: 750 },
     { name: "USN Beta Alanine", price: 900 },
     { name: "USN Bluelab 100% Plant Protein", price: 2600 },
-    { name: "USN Bluelab 100% Whey", price: 4200 },
+    { name: "USN Bluelab 100% Whey", price: 3500 },
     { name: "USN BlueLab 100% Whey Plato", price: 3500 },
     { name: "USN Bluelab Whey 1 Serving", price: 220 },
     { name: "USN Casein Night Protein", price: 2600 },
     { name: "USN Cla Pure 1000", price: 750 },
-    { name: "USN Creatine HCL", price: 800 },
+    { name: "USN Creatine HCL", price: 1500 },
     { name: "USN Creatine Transport", price: 1100 },
     { name: "USN Cyto Power", price: 1400 },
     { name: "USN Diet Protein", price: 2200 },
+    { name: "USN Diet Whey 99kcal Collagen", price: 2400 },
     { name: "USN Energy Oats Multi-Grains Bars", price: 100 },
     { name: "USN Fast Grow Aminos", price: 1700 },
     { name: "USN Fast Grow Anabol gH", price: 1400 },
@@ -1252,11 +1280,13 @@ const STORE_PICKUP_PRICES = [
     { name: "USN Pure Fit Water Bottle", price: 400 },
     { name: "USN Pure Glutamine", price: 800 },
     { name: "USN Qhush Platinum Black", price: 1900 },
+    { name: "USN Rice Crème", price: 1000 },
+    { name: "USN Shaker Compacto", price: 350 },
     { name: "USN Spike Qhush", price: 100 },
     { name: "USN Super Grow Beast Mass Gainer", price: 800 },
     { name: "USN Super Immune Hydrator", price: 700 },
     { name: "USN Testo 17 Methox Gold", price: 3800 },
-    { name: "USN Testo gH", price: 1600 },
+    { name: "USN Testo gH", price: 2300 },
     { name: "USN Testo gH Ultra", price: 2300 },
     { name: "USN Testo Tribulus", price: 1300 },
     { name: "USN Tornado Shaker", price: 600 },
@@ -1265,6 +1295,7 @@ const STORE_PICKUP_PRICES = [
     { name: "USN Vita C 1000", price: 100 },
     { name: "USN Water Bottle The Hydrator", price: 550 },
     { name: "USN Weight Loss Collagen Powder", price: 1850 },
+    { name: "USN Wholefood Gainer", price: 2800 },
     { name: "USN Winner's Energy Hydration Drink", price: 600 },
     { name: "USN Zero Sugar Creatine Hydrator", price: 1250 },
     { name: "VITAL Calcium Complex", price: 550 },
@@ -1307,7 +1338,11 @@ function findPickupPrice(name) {
         if (airpodsPro) return airpodsPro.price; // 500 MT
     }
 
-    // Explicit priority rule for Joystick de PS4
+    // Explicit priority rule for Joystick de PS5 vs PS4
+    if (clean.includes('ps5') || clean.includes('joystick de ps5')) {
+        const ps5 = STORE_PICKUP_PRICES.find(p => p.name === 'Joystick de PS5');
+        if (ps5) return ps5.price; // 4000 MT
+    }
     if (clean.includes('ps4') || clean.includes('joystick de ps4') || (clean.includes('joystick') && clean.includes('ps4')) || clean.includes('comando ps4') || clean.includes('manete ps4')) {
         const ps4 = STORE_PICKUP_PRICES.find(p => p.name === 'Joystick de PS4');
         if (ps4) return ps4.price; // 900 MT
@@ -1320,10 +1355,11 @@ function findPickupPrice(name) {
         return clean.includes(cp) || cp.includes(clean);
     });
     if (sub) return sub.price;
-    const words = clean.split(' ').filter(w => w.length > 2);
+    const stopWords = new Set(['para', 'com', 'sem', 'por', 'dos', 'das', '100']);
+    const words = clean.split(' ').filter(w => w.length > 2 && !stopWords.has(w));
     let best = null, maxW = 0;
     for (const p of STORE_PICKUP_PRICES) {
-        const pw = normalizeForPickup(p.name).split(' ').filter(w => w.length > 2);
+        const pw = normalizeForPickup(p.name).split(' ').filter(w => w.length > 2 && !stopWords.has(w));
         const common = words.filter(w => pw.includes(w));
         if (common.length > maxW) {
             maxW = common.length;

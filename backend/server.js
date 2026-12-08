@@ -653,11 +653,31 @@ app.post('/api/admin/test-notification', async (req, res) => {
     }
 });
 
-// Servir o frontend estático original do Tchapo Tchapo
-app.use(express.static(path.join(__dirname, 'tchapo-tchapo')));
+// Servir assets estáticos da loja com cache longo (Cloudflare + browser)
+app.use('/assets', express.static(path.join(__dirname, 'tchapo-tchapo', 'assets'), {
+    maxAge: '7d',
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    }
+}));
+
+// Servir o frontend estático original do Tchapo Tchapo com política de cache por tipo
+app.use(express.static(path.join(__dirname, 'tchapo-tchapo'), {
+    setHeaders: (res, filePath) => {
+        const lower = filePath.toLowerCase();
+        if (lower.endsWith('.html') || lower.endsWith('sw.js')) {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        } else if (/\.(css|js)$/i.test(lower)) {
+            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=86400');
+        } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp4)$/i.test(lower)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+        }
+    }
+}));
 
 // Rota para o painel admin original
 app.get('/admin', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     res.sendFile(path.join(__dirname, 'tchapo-tchapo', 'admin.html'));
 });
 
@@ -688,10 +708,16 @@ app.get([
         res.redirect('/');
     }
 });
+const assetCacheOpts = {
+    maxAge: '7d',
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    }
+};
 if (fs.existsSync(path.join(__dirname, 'frontend_dist', 'assets'))) {
-    app.use('/assets', express.static(path.join(__dirname, 'frontend_dist', 'assets')));
+    app.use('/assets', express.static(path.join(__dirname, 'frontend_dist', 'assets'), assetCacheOpts));
 } else {
-    app.use('/assets', express.static(path.join(__dirname, '../frontend/dist/assets')));
+    app.use('/assets', express.static(path.join(__dirname, '../frontend/dist/assets'), assetCacheOpts));
 }
 
 // Ping / Health check endpoint for Keep-Alive & Uptime monitoring
@@ -739,8 +765,13 @@ const productStorage = multer.diskStorage({
 });
 const uploadProduct = multer({ storage: productStorage });
 
-// Servir ficheiros carregados de forma estática
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Servir ficheiros carregados de forma estática com cache longo
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    maxAge: '7d',
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    }
+}));
 
 // ─── IMAGE PROXY ──────────────────────────────────────────────────────────────
 // Serve external product images (Catbox etc.) through our server so they
@@ -3597,9 +3628,21 @@ app.get('/api/pickup-prices', (req, res) => {
     res.json(STORE_PICKUP_PRICES);
 });
 
+// In-memory cache for active storefront products (60s TTL, invalidated on any admin product write)
+let _activeProductsCache = { data: null, expiresAt: 0 };
+function invalidateProductsCache() {
+    _activeProductsCache = { data: null, expiresAt: 0 };
+}
+
 // GET active products (storefront) - Sorted by clicks descending
 app.get('/api/products', async (req, res) => {
     try {
+        const now = Date.now();
+        if (_activeProductsCache.data && now < _activeProductsCache.expiresAt) {
+            res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
+            return res.json(fixImageUrls(req, _activeProductsCache.data));
+        }
+
         const { data, error } = await supabase
             .from('products')
             .select('*')
@@ -3619,7 +3662,9 @@ app.get('/api/products', async (req, res) => {
             }
             return b.id - a.id;
         });
-        
+
+        _activeProductsCache = { data: sorted, expiresAt: Date.now() + 60 * 1000 };
+        res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
         res.json(fixImageUrls(req, sorted));
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -3657,6 +3702,13 @@ app.post('/api/products/:id/click', async (req, res) => {
             .eq('id', id);
             
         if (updateError) throw updateError;
+
+        if (_activeProductsCache.data) {
+            const cachedProd = _activeProductsCache.data.find(p => String(p.id) === String(id));
+            if (cachedProd) {
+                cachedProd.features = features;
+            }
+        }
         
         res.json({ success: true });
     } catch (error) {
@@ -3698,6 +3750,7 @@ app.post('/api/products', async (req, res) => {
             .single();
         
         if (error) throw error;
+        invalidateProductsCache();
         res.status(201).json(fixImageUrls(req, data));
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -3760,6 +3813,7 @@ app.put('/api/products/:id', async (req, res) => {
             .single();
             
         if (error) throw error;
+        invalidateProductsCache();
         res.json(fixImageUrls(req, data));
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -3781,6 +3835,7 @@ app.patch('/api/products/:id/status', async (req, res) => {
             .single();
             
         if (error) throw error;
+        invalidateProductsCache();
         res.json(fixImageUrls(req, data));
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -3800,6 +3855,7 @@ app.post('/api/products/bulk-status', async (req, res) => {
             .select('id');
             
         if (error) throw error;
+        invalidateProductsCache();
         res.json({ success: true, count: data ? data.length : 0, active: isAct });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -3812,6 +3868,7 @@ app.delete('/api/products/:id', async (req, res) => {
         const { id } = req.params;
         const { error } = await supabase.from('products').delete().eq('id', id);
         if (error) throw error;
+        invalidateProductsCache();
         res.json({ success: true });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -4615,6 +4672,7 @@ app.post('/api/financial-entries/sync', (req, res) => {
 });
 // Fallback para loja Tchapo Tchapo
 app.get('*', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     res.sendFile(path.join(__dirname, 'tchapo-tchapo', 'index.html'));
 });
 

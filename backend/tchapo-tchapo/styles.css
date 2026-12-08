@@ -355,7 +355,7 @@ body {
 /* Hero */
 .hero {
     background-color: var(--dark);
-    background-image: url('assets/hero_banner_ai.png');
+    background-image: url('/assets/hero_banner_ai.webp');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -3434,5 +3434,65 @@ body {
         opacity: 1;
         transform: translate(-50%, 0);
     }
+}
+
+/* Product Skeletons & Progressive Load More */
+@keyframes tchapoShimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+
+.product-card-skeleton {
+    background-color: var(--white);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.skeleton-img {
+    width: 100%;
+    height: 180px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 800px 100%;
+    animation: tchapoShimmer 1.3s infinite linear;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 800px 100%;
+    animation: tchapoShimmer 1.3s infinite linear;
+}
+
+.load-more-wrap {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 1.5rem 0 0.5rem;
+}
+
+.btn-load-more {
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.2);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-load-more:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
 }
 

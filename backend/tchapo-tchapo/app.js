@@ -410,6 +410,36 @@ let products = [];
 let productsLoadError = false;
 
 let CATEGORIES = ['Todos'];
+const PRODUCTS_PAGE_SIZE = 24;
+const PRODUCTS_CACHE_KEY = 'tchapo_products_cache_v1';
+let currentFilteredProducts = [];
+let renderedProductsCount = 0;
+let loadMoreObserver = null;
+
+function getOptimizedProductImg(url, width = 400) {
+    if (!url || typeof url !== 'string') return '/assets/default_product.png';
+    if (url.includes('cdn.shopify.com/s/files/') && !/[?&]width=/.test(url)) {
+        return url + (url.includes('?') ? '&' : '?') + 'width=' + width;
+    }
+    return url;
+}
+
+function renderProductsSkeleton(count = 8) {
+    if (!productsGrid) return;
+    let html = '';
+    for (let i = 0; i < count; i++) {
+        html += `
+            <div class="product-card-skeleton" aria-hidden="true">
+                <div class="skeleton-img"></div>
+                <div class="skeleton-line" style="width: 45%;"></div>
+                <div class="skeleton-line" style="width: 82%; height: 18px;"></div>
+                <div class="skeleton-line" style="width: 60%;"></div>
+                <div class="skeleton-line" style="width: 40%; height: 20px;"></div>
+            </div>
+        `;
+    }
+    productsGrid.innerHTML = html;
+}
 
 let cart = [];
 let activeCategory = 'Todos';
@@ -504,40 +534,87 @@ async function init() {
 
 async function fetchActiveProducts() {
     productsLoadError = false;
-    if (productsGrid && products.length === 0) {
-        productsGrid.innerHTML = `<div class="search-no-results"><p>Carregando produtos...</p></div>`;
-    }
+    let cachedSerialized = '';
+    let renderedFromCache = false;
 
-    const retryDelays = [1500, 3000];
-    let loaded = false;
-    for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-            const res = await fetch('/api/products', { cache: 'no-store' });
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    products = data;
-                    loaded = true;
-                    break;
-                }
+    // 1. Paint immediately from local cache if available (0ms on repeat visits)
+    try {
+        const rawCache = localStorage.getItem(PRODUCTS_CACHE_KEY);
+        if (rawCache) {
+            const parsed = JSON.parse(rawCache);
+            if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                products = parsed.data;
+                cachedSerialized = JSON.stringify(parsed.data);
+                renderedFromCache = true;
+                CATEGORIES = ['Todos', ...new Set(products.map(p => p.category))];
+                renderCategoryTabs();
+                renderProducts();
+                checkUrlForDirectProduct();
             }
-        } catch (err) {
-            console.warn('Erro ao carregar produtos da API (tentativa ' + (attempt + 1) + '):', err);
         }
-        if (attempt < retryDelays.length) {
-            await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+    } catch (_) {}
+
+    if (products.length === 0) {
+        renderProductsSkeleton(8);
+    }
+
+    // 2. Consume inline <head> prefetch first, falling back to cached /api/products retries
+    let freshData = null;
+    if (window.__PREFETCH_PRODUCTS__) {
+        try {
+            const prefetched = await window.__PREFETCH_PRODUCTS__;
+            if (Array.isArray(prefetched) && prefetched.length > 0) {
+                freshData = prefetched;
+            }
+        } catch (_) {}
+        window.__PREFETCH_PRODUCTS__ = null;
+    }
+
+    if (!freshData) {
+        const retryDelays = [1500, 3000];
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                const res = await fetch('/api/products');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        freshData = data;
+                        break;
+                    }
+                }
+            } catch (err) {
+                console.warn('Erro ao carregar produtos da API (tentativa ' + (attempt + 1) + '):', err);
+            }
+            if (attempt < retryDelays.length) {
+                await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+            }
         }
     }
 
-    if (!loaded && products.length === 0) {
+    if (freshData && freshData.length > 0) {
+        products = freshData;
+        const freshSerialized = JSON.stringify(freshData);
+        try {
+            localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: freshData }));
+        } catch (_) {}
+
+        if (!renderedFromCache || freshSerialized !== cachedSerialized) {
+            CATEGORIES = ['Todos', ...new Set(products.map(p => p.category))];
+            renderCategoryTabs();
+            renderProducts();
+            if (!renderedFromCache) {
+                checkUrlForDirectProduct();
+            }
+        }
+        return;
+    }
+
+    if (products.length === 0) {
         productsLoadError = true;
+        CATEGORIES = ['Todos'];
+        renderCategoryTabs();
+        renderProducts();
     }
-
-    // Atualizar categorias e renderizar as tabs e produtos
-    CATEGORIES = ['Todos', ...new Set(products.map(p => p.category))];
-    renderCategoryTabs();
-    renderProducts();
-    checkUrlForDirectProduct();
 }
 
 function getProductShareUrl(productId) {
@@ -839,14 +916,15 @@ function renderProducts() {
                         <span class="featured-subtitle">Os nossos produtos mais populares</span>
                     </div>
                     <div class="featured-scroll">
-                        ${featuredList.map(prod => {
+                        ${featuredList.map((prod, idx) => {
                             const stock = getStockStatus(prod);
                             const isOut = stock === 'Esgotado';
+                            const featImg = getOptimizedProductImg(prod.image, 360);
                             return `
                                 <div class="featured-card ${isOut ? 'out-of-stock' : ''}">
                                     <div class="featured-badge">⭐ Destaque</div>
                                     <div class="featured-img-wrap" onclick="openProductModal('${prod.id}')">
-                                        <img src="${prod.image}" alt="${prod.name}" class="featured-img" onerror="this.onerror=null;this.src='assets/default_product.png'">
+                                        <img src="${featImg}" alt="${prod.name}" class="featured-img" loading="${idx < 2 ? 'eager' : 'lazy'}" decoding="async" onerror="this.onerror=null;this.src='/assets/default_product.png'">
                                     </div>
                                     <div class="featured-info">
                                         <h4 class="featured-name">${prod.name}</h4>
@@ -865,6 +943,16 @@ function renderProducts() {
             featContainer.innerHTML = '';
         }
     }
+
+    if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+    }
+    const existingWrap = document.getElementById('load-more-wrap');
+    if (existingWrap) existingWrap.remove();
+
+    currentFilteredProducts = filtered;
+    renderedProductsCount = 0;
 
     if (filtered.length === 0) {
         if (productsLoadError && products.length === 0) {
@@ -887,34 +975,75 @@ function renderProducts() {
         return;
     }
 
-    productsGrid.innerHTML = filtered.map(product => {
-        const stock = getStockStatus(product);
-        const isOut = stock === 'Esgotado';
-        const featStar = isFeatured(product) ? '<div class="card-featured-badge">⭐</div>' : '';
+    productsGrid.innerHTML = '';
+    appendNextProductBatch();
+}
 
-        return `
-            <div class="product-card ${isOut ? 'out-of-stock' : ''}">
-                ${featStar}
-                <div class="product-image-container" onclick="openProductModal('${product.id}')">
-                    <img src="${product.image}" alt="${product.name}" class="product-img" style="${isOut ? 'opacity:0.5' : ''}" onerror="this.onerror=null;this.src='assets/default_product.png'">
-                </div>
-                <div class="product-category-tag">${getCategoryIcon(product.category)} ${product.category}</div>
-                <h3 class="product-title" onclick="openProductModal('${product.id}')">${product.name}</h3>
-                <p class="product-desc">${product.desc || ''}</p>
-                <div class="product-price">${formatCurrency(product.price)}</div>
-                <div class="product-actions">
-                    <button class="btn-add-to-cart" ${isOut ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="${(getDeviceSelectionType(product) !== 'none' || getColorSelectionType(product) !== 'none') ? `openProductModal('${product.id}')` : `addToCart('${product.id}'); showToast()`}"`}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                        Carrinho
-                    </button>
-                    <button class="btn-buy-now" ${isOut ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="openQuickOrder('${product.id}')"`}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                        ${isOut ? 'Esgotado' : 'Pedir Agora'}
-                    </button>
-                </div>
+function renderProductCardHtml(product, index) {
+    const stock = getStockStatus(product);
+    const isOut = stock === 'Esgotado';
+    const featStar = isFeatured(product) ? '<div class="card-featured-badge">⭐</div>' : '';
+    const cardImg = getOptimizedProductImg(product.image, 400);
+    const loadingAttr = index < 4 ? 'eager' : 'lazy';
+    const priorityAttr = index < 4 ? 'fetchpriority="high"' : '';
+
+    return `
+        <div class="product-card ${isOut ? 'out-of-stock' : ''}">
+            ${featStar}
+            <div class="product-image-container" onclick="openProductModal('${product.id}')">
+                <img src="${cardImg}" alt="${product.name}" class="product-img" loading="${loadingAttr}" ${priorityAttr} decoding="async" style="${isOut ? 'opacity:0.5' : ''}" onerror="this.onerror=null;this.src='/assets/default_product.png'">
             </div>
-        `;
-    }).join('');
+            <div class="product-category-tag">${getCategoryIcon(product.category)} ${product.category}</div>
+            <h3 class="product-title" onclick="openProductModal('${product.id}')">${product.name}</h3>
+            <p class="product-desc">${product.desc || ''}</p>
+            <div class="product-price">${formatCurrency(product.price)}</div>
+            <div class="product-actions">
+                <button class="btn-add-to-cart" ${isOut ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="${(getDeviceSelectionType(product) !== 'none' || getColorSelectionType(product) !== 'none') ? `openProductModal('${product.id}')` : `addToCart('${product.id}'); showToast()`}"`}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Carrinho
+                </button>
+                <button class="btn-buy-now" ${isOut ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="openQuickOrder('${product.id}')"`}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    ${isOut ? 'Esgotado' : 'Pedir Agora'}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function appendNextProductBatch() {
+    if (!productsGrid || renderedProductsCount >= currentFilteredProducts.length) return;
+    const startIdx = renderedProductsCount;
+    const batch = currentFilteredProducts.slice(startIdx, startIdx + PRODUCTS_PAGE_SIZE);
+    productsGrid.insertAdjacentHTML('beforeend', batch.map((p, i) => renderProductCardHtml(p, startIdx + i)).join(''));
+    renderedProductsCount += batch.length;
+
+    if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+    }
+
+    const remaining = currentFilteredProducts.length - renderedProductsCount;
+    let wrap = document.getElementById('load-more-wrap');
+    if (remaining > 0) {
+        if (!wrap) {
+            wrap = document.createElement('div');
+            wrap.id = 'load-more-wrap';
+            wrap.className = 'load-more-wrap';
+            productsGrid.insertAdjacentElement('afterend', wrap);
+        }
+        wrap.innerHTML = `<button type="button" class="btn-load-more" onclick="appendNextProductBatch()">Carregar mais produtos (${remaining} restantes)</button>`;
+        if ('IntersectionObserver' in window) {
+            loadMoreObserver = new IntersectionObserver((entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    appendNextProductBatch();
+                }
+            }, { rootMargin: '450px' });
+            loadMoreObserver.observe(wrap);
+        }
+    } else if (wrap) {
+        wrap.remove();
+    }
 }
 
 // ─── PRODUCT DETAIL MODAL ────────────────────────────────────────────
@@ -1068,16 +1197,18 @@ function openProductModal(id, pushUrl = true) {
         }
 
         const gallery = getProductGalleryDetails(product);
-        const allImgs = gallery.items.map(it => it.src);
+        const rawGalleryImgs = gallery.items.map(it => it.src);
+        const allImgs = rawGalleryImgs.map(src => getOptimizedProductImg(src, 800));
         const galleryPrices = gallery.items.map(it => it.price);
         const galleryTitles = gallery.items.map(it => it.title);
+        const mainModalImg = getOptimizedProductImg(product.image, 800);
         
-        let imageGalleryHtml = `<div class="gallery-wrap"><div class="gallery-main-container"><img src="${product.image}" alt="${product.name}" id="pm-main-img" class="gallery-main-img" onerror="this.onerror=null;this.src='assets/default_product.png'"></div></div>`;
+        let imageGalleryHtml = `<div class="gallery-wrap"><div class="gallery-main-container"><img src="${mainModalImg}" alt="${product.name}" id="pm-main-img" class="gallery-main-img" decoding="async" onerror="this.onerror=null;this.src='/assets/default_product.png'"></div></div>`;
         if (allImgs.length > 1) {
             imageGalleryHtml = `
                 <div class="gallery-wrap">
                     <div class="gallery-main-container">
-                        <img src="${allImgs[0]}" alt="${product.name}" id="pm-main-img" class="gallery-main-img" onerror="this.onerror=null;this.src='assets/default_product.png'">
+                        <img src="${allImgs[0]}" alt="${product.name}" id="pm-main-img" class="gallery-main-img" decoding="async" onerror="this.onerror=null;this.src='/assets/default_product.png'">
                         <button class="gallery-arrow gallery-prev" onclick="changeGalleryImage(-1); event.stopPropagation();">‹</button>
                         <button class="gallery-arrow gallery-next" onclick="changeGalleryImage(1); event.stopPropagation();">›</button>
                     </div>
@@ -1085,7 +1216,7 @@ function openProductModal(id, pushUrl = true) {
                         ${allImgs.map((_, idx) => `<span class="gallery-dot ${idx===0?'active':''}" onclick="selectGalleryImage(${idx})"></span>`).join('')}
                     </div>
                     <div class="gallery-thumbs">
-                        ${allImgs.map((img, idx) => `<img src="${img}" class="gallery-thumb ${idx===0?'active':''}" onclick="selectGalleryImage(${idx})">`).join('')}
+                        ${rawGalleryImgs.map((img, idx) => `<img src="${getOptimizedProductImg(img, 180)}" loading="lazy" decoding="async" class="gallery-thumb ${idx===0?'active':''}" onclick="selectGalleryImage(${idx})" onerror="this.onerror=null;this.src='/assets/default_product.png'">`).join('')}
                     </div>
                 </div>
             `;
@@ -1094,7 +1225,7 @@ function openProductModal(id, pushUrl = true) {
             window.currentGalleryTitles = galleryTitles;
             window.currentGalleryIdx = 0;
         } else {
-            window.currentGalleryImgs = [product.image];
+            window.currentGalleryImgs = [mainModalImg];
             window.currentGalleryPrices = [galleryPrices[0] || product.price];
             window.currentGalleryTitles = [galleryTitles[0] || ''];
             window.currentGalleryIdx = 0;
@@ -1648,10 +1779,12 @@ function setupEventListeners() {
     const searchClearBtn = document.getElementById('search-clear');
 
     if (searchInput) {
+        let searchDebounceTimer = null;
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
             if (searchClearBtn) searchClearBtn.style.display = searchQuery ? 'flex' : 'none';
-            renderProducts();
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(renderProducts, 120);
         });
     }
 
@@ -3101,11 +3234,11 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-// 2. Trigger native browser system prompt automatically on site load
+// 2. Trigger native browser system prompt automatically after initial content loads
 if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    triggerNativeBrowserPrompt();
+    setTimeout(triggerNativeBrowserPrompt, 4000);
 } else {
-    document.addEventListener('DOMContentLoaded', triggerNativeBrowserPrompt);
+    document.addEventListener('DOMContentLoaded', () => setTimeout(triggerNativeBrowserPrompt, 4000));
 }
 
 // 3. Dual-trigger on user's first touch/click/scroll (ensures prompt fires on mobile browsers that require user gesture)
